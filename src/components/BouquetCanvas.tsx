@@ -408,7 +408,7 @@ function bind(gl: WebGLRenderingContext, prog: WebGLProgram, name: string, buf: 
 }
 
 export const BouquetCanvas = React.forwardRef<BouquetCanvasHandle, BouquetCanvasProps>(
-  ({ reducedMotion, onComplete, onZoomChange, onReady, scrollProgressRef, fullScrollRef, letterCornerRef, envelopeCornerRef, tapTargetRef, introActiveRef }, ref) => {
+  ({ reducedMotion, onComplete, onZoomChange, onReady, scrollProgressRef, fullScrollRef, tapTargetRef, introActiveRef }, ref) => {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const stateRef = useRef({
       elapsed: reducedMotion ? 10 : 0,

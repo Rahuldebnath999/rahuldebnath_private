@@ -310,7 +310,6 @@ export function buildHighResBouquet(): HighResBouquetBuffers {
   const cPearl: [number, number, number] = [1.0, 0.96, 0.98];
   const cSpeck: [number, number, number] = [0.34, 0.03, 0.15];
   const cFil: [number, number, number] = [0.88, 0.94, 0.68];
-  const cAnth: [number, number, number] = [0.96, 0.40, 0.12];
   const cAnthDk: [number, number, number] = [0.56, 0.18, 0.06];
 
   rawLilies.forEach((rl, fi) => {

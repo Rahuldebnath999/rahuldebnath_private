@@ -19,7 +19,7 @@ export function App() {
 
   const [bouquetReady, setBouquetReady] = useState(false);
   const [showLoader, setShowLoader] = useState(true);
-  const [hasUnwrapped, setHasUnwrapped] = useState(false);
+  const [, setHasUnwrapped] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(false);
   const [letterVisible, setLetterVisible] = useState(false);
   const [scrolledPastHero, setScrolledPastHero] = useState(false);

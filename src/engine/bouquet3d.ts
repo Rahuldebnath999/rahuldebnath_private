@@ -556,7 +556,7 @@ export function buildBouquetScene(): BouquetSceneData {
         const w = maxWidth * Math.sin(Math.pow(s, 0.66) * Math.PI) * (1 - 0.16 * s);
         const nu = s < 0.22 || s > 0.88 ? 3 : 5;
         for (let iu = 0; iu < nu; iu++) {
-          const u = nu === 1 ? 0 : (iu / (nu - 1)) * 2 - 1;
+          const u = (iu / (nu - 1)) * 2 - 1;
           const lx = u * w;
           const ly = s * petalLen;
           // 3D cupped belly + central groove + recurved drooping lily tip!

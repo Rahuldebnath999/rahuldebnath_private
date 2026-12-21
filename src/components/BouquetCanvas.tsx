@@ -538,7 +538,7 @@ export const BouquetCanvas = React.forwardRef<BouquetCanvasHandle, BouquetCanvas
       let width = window.innerWidth;
       let height = window.innerHeight;
       const resize = () => {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         width = window.innerWidth;
         height = window.innerHeight;
         canvas.width = Math.floor(width * dpr);

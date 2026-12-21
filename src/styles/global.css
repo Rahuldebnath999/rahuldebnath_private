@@ -25,6 +25,7 @@ body,
 #root {
   width: 100%;
   min-height: 100dvh;
+  scroll-behavior: smooth;
   background-color: var(--bg-primary);
   color: var(--text-ivory);
   font-family: var(--font-sans);
@@ -634,11 +635,26 @@ body {
   height: 288px;
   perspective: 1200px;
   cursor: pointer;
+  will-change: transform;
   transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.envelope-stage.is-closed .env-wrapper {
+  animation: envJiggle 2.8s ease-in-out infinite;
+}
+
 .envelope-stage.is-closed .env-wrapper:hover {
+  animation-play-state: paused;
   transform: translateY(-6px) rotate(-1deg);
+}
+
+@keyframes envJiggle {
+  0%, 72%, 100% { transform: translateY(0) rotate(0deg); }
+  76% { transform: translateY(-3px) rotate(-2.2deg); }
+  81% { transform: translateY(-2px) rotate(2.2deg); }
+  86% { transform: translateY(-2px) rotate(-1.5deg); }
+  91% { transform: translateY(0) rotate(1.1deg); }
+  95% { transform: translateY(0) rotate(-0.5deg); }
 }
 
 .envelope-stage.is-flapOpen .env-wrapper {

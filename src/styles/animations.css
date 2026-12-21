@@ -1,0 +1,43 @@
+@keyframes tooltipFade {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -108%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -115%);
+  }
+}
+
+@keyframes ambientBreath {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+
+.ambient-backdrop.is-breathing {
+  animation: ambientBreath 12s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-backdrop.is-breathing {
+    animation: none;
+  }
+
+  .bouquet-stage {
+    transition: none;
+  }
+
+  .final-message,
+  .controls-dock,
+  .scene-eyebrow {
+    transition: opacity 0.3s ease;
+    transform: none;
+  }
+}

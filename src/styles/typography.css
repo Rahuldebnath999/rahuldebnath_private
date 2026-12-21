@@ -1,0 +1,115 @@
+/* Unified multilingual font-family stack covering all 22 scheduled Indian
+   languages + 52 international scripts without per-word fontFamily DOM bloat. */
+.bouquet-svg {
+  font-family:
+    'Noto Sans',
+    'Noto Sans Devanagari',
+    'Noto Sans Bengali',
+    'Noto Sans Gujarati',
+    'Noto Sans Gurmukhi',
+    'Noto Sans Tamil',
+    'Noto Sans Telugu',
+    'Noto Sans Kannada',
+    'Noto Sans Malayalam',
+    'Noto Sans Oriya',
+    'Noto Sans Meetei Mayek',
+    'Noto Sans Ol Chiki',
+    'Noto Sans Arabic',
+    'Noto Sans Hebrew',
+    'Noto Sans JP',
+    'Noto Sans KR',
+    'Noto Sans SC',
+    'Noto Sans TC',
+    'Noto Sans Thai',
+    'Noto Sans Lao',
+    'Noto Sans Khmer',
+    'Noto Sans Myanmar',
+    'Noto Sans Sinhala',
+    'Noto Sans Georgian',
+    'Noto Sans Armenian',
+    'Noto Sans Ethiopic',
+    system-ui,
+    sans-serif;
+}
+
+.bouquet-svg text {
+  text-rendering: geometricPrecision;
+  dominant-baseline: central;
+}
+
+.final-message {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 5;
+  text-align: center;
+  max-width: 640px;
+  padding: 2px 16px;
+  margin-inline: auto;
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 1.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.final-message.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.final-heading {
+  font-family: var(--font-display);
+  font-size: clamp(2.35rem, 5.2vw, 3.85rem);
+  font-weight: 300;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  line-height: 1.06;
+  color: var(--text-ivory);
+  text-shadow: 0 2px 28px rgba(218, 184, 212, 0.22);
+  margin-bottom: 10px;
+}
+
+.final-subtitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.06rem, 2.15vw, 1.38rem);
+  font-weight: 300;
+  line-height: 1.48;
+  color: rgba(235, 222, 203, 0.84);
+  letter-spacing: 0.015em;
+  margin-inline: auto;
+  max-width: 500px;
+}
+
+.final-meta {
+  margin-top: 10px;
+  font-family: var(--font-sans);
+  font-size: clamp(0.6rem, 1vw, 0.68rem);
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(215, 199, 175, 0.44);
+  max-width: 440px;
+  margin-inline: auto;
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .final-message {
+    bottom: 66px;
+    padding-bottom: 2px;
+  }
+
+  .final-heading {
+    margin-bottom: 8px;
+  }
+
+  .final-meta {
+    margin-top: 10px;
+    letter-spacing: 0.1em;
+    line-height: 1.5;
+  }
+}

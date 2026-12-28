@@ -1,0 +1,55 @@
+/* ── Chapter 2: New Year Wish (clean fullscreen snap experience) ── */
+
+.ny-page {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  background: #000000;
+  color: #f4ece0;
+  overflow: hidden;
+}
+
+.ny-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(ellipse 96% 96% at 50% 50%, rgba(238, 198, 122, 0.03) 0%, transparent 65%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+.ny-cloud-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.ny-cloud-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Native scroll-snap track: every swipe locks cleanly onto one crystal-clear scene */
+.ny-snap-scroller {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100dvh;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.ny-snap-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.ny-snap-stop {
+  width: 100%;
+  height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}

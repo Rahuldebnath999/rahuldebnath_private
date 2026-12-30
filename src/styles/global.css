@@ -1402,6 +1402,34 @@ body {
     radial-gradient(circle 36vmax at 50% 42%, rgba(238, 198, 122, 0.14) 0%, rgba(124, 82, 162, 0.07) 48%, transparent 74%);
 }
 
+.site-music-btn {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 90;
+  width: 2.55rem;
+  height: 2.55rem;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 214, 146, 0.3);
+  background: rgba(8, 9, 14, 0.52);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: rgba(248, 232, 194, 0.92);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.site-music-btn:hover,
+.site-music-btn:active {
+  transform: scale(1.06);
+  background: rgba(246, 214, 146, 0.14);
+  border-color: rgba(246, 214, 146, 0.55);
+}
+
 .project-back-btn {
   position: fixed;
   top: max(18px, env(safe-area-inset-top));

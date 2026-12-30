@@ -24,6 +24,10 @@ uniform float uAssemble;
 uniform vec2 uPointer;
 uniform float uDpr;
 uniform float uBottomAlign;
+uniform float uYearScene;
+uniform float uFaceZoom;
+uniform float uNoteScale;
+uniform float uNoteDissolve;
 varying vec3 vColor;
 varying float vAlpha;
 
@@ -47,6 +51,19 @@ void main() {
     p = vec3(driftX, driftY, p.z);
   }
 
+  // Cinematic two-beat camera shot:
+  // Beat 1 (5->6): pure dive straight into the boy's top head (no text morph yet!)
+  // Beat 2 (6->7): zoom OUT from inside his head to reveal Particle Note 1
+  vec2 faceCenter = vec2(-0.04, 0.54);
+  if (!isAmbient) {
+    if (uFaceZoom > 0.001) {
+      float zScale = 1.0 + uFaceZoom * 4.2;
+      p.xy = (p.xy - faceCenter) * zScale + mix(faceCenter, vec2(0.0), uFaceZoom);
+    } else if (uNoteScale < 0.999) {
+      p.xy *= uNoteScale;
+    }
+  }
+
   // Smooth billowing TouchDesigner curl-noise swirl mid-transition (disappear -> reform clearly!)
   float swirlAmt = isAmbient ? 0.0 : sin(m * 3.14159265);
   vec3 tCurl = noiseWave(p * 1.45 + aSeed.x * 2.2, uTime * 1.15 + m * 2.4);
@@ -60,8 +77,8 @@ void main() {
   p.y += sin(sAng) * sRad * 0.72;
   p.z += sin(sAng * 1.7) * sRad * 0.85;
 
-  // Scene 0 ("2026") breathes slowly with silky grain motion; Scenes 1–5 stay razor-sharp at rest
-  float isYearScene = 1.0 - smoothstep(0.0, 0.45, uBottomAlign);
+  // Scene 0 ("2026") breathes slowly with silky grain motion; lineart & note scenes stay razor-sharp
+  float isYearScene = uYearScene;
   float waveBand = isAmbient ? 0.0 : smoothstep(0.42, 0.96, sin(p.x * 1.8 - uTime * 0.52 + p.y * 0.5));
   float isSoftDust = smoothstep(0.65, 0.95, aSeed.y);
   vec3 idleCurl = noiseWave(p * 1.35 + aSeed.x * 0.6, uTime * 0.55);
@@ -105,9 +122,10 @@ void main() {
   float shimmer = 0.90 + 0.10 * sin(uTime * 2.1 + aSeed.x * 16.0);
   vColor = col * shimmer;
   // Mid-transition fade so each scene visibly disappears into particles before the next reforms clearly!
+  float dissolveEase = uNoteDissolve * uNoteDissolve * (3.0 - 2.0 * uNoteDissolve);
   vAlpha = isAmbient
     ? (uAssemble * (0.45 + 0.45 * sin(uTime * 1.4 + aSeed.x * 18.0)))
-    : (uAssemble * (1.0 - swirlAmt * 0.42));
+    : (uAssemble * (1.0 - swirlAmt * 0.42) * (1.0 - dissolveEase));
 }
 `;
 
@@ -224,6 +242,10 @@ export const NewYearPointCloud: React.FC<NewYearPointCloudProps> = ({ stageRef }
     const uPointer = gl.getUniformLocation(prog, 'uPointer');
     const uDpr = gl.getUniformLocation(prog, 'uDpr');
     const uBottomAlign = gl.getUniformLocation(prog, 'uBottomAlign');
+    const uYearScene = gl.getUniformLocation(prog, 'uYearScene');
+    const uFaceZoom = gl.getUniformLocation(prog, 'uFaceZoom');
+    const uNoteScale = gl.getUniformLocation(prog, 'uNoteScale');
+    const uNoteDissolve = gl.getUniformLocation(prog, 'uNoteDissolve');
 
     let width = window.innerWidth;
     let height = window.innerHeight;
@@ -264,14 +286,63 @@ export const NewYearPointCloud: React.FC<NewYearPointCloudProps> = ({ stageRef }
       lastNow = now;
       const elapsed = (now - startNow) * 0.001;
 
-      const maxIdx = Math.max(0, scenes.length - 1);
+      // Continuous single-swipe dive straight through the boy's head (no pause on zoomed face!):
+      // 0: 2026 | 1..5: Scenes 1-5 | 5->6: Dive into head & immediately zoom out to Note 1 | 6..9: Note 1-3 -> Constellation Note
+      const maxIdx = Math.max(0, scenes.length - 1); // 9
       const targetStage = Math.max(0, Math.min(maxIdx, stageRef.current));
-      smoothStage += (targetStage - smoothStage) * Math.min(1, dt * 5.0);
+      const inDive = smoothStage > 4.95 && smoothStage < 6.05 && targetStage >= 5;
+      const lerpSpeed = inDive ? 1.25 : 4.5;
+      smoothStage += (targetStage - smoothStage) * Math.min(1, dt * lerpSpeed);
 
-      const ia = Math.min(maxIdx, Math.floor(smoothStage));
-      const ib = Math.min(maxIdx, ia + 1);
-      const mixAmt = ib === ia ? 0 : smoothStage - ia;
+      let ia = 0;
+      let ib = 0;
+      let mixAmt = 0;
+      let faceZoom = 0;
+      let noteScale = 1;
+      let bottomAlign = 0;
+      const noteDissolve = 0;
+
+      if (smoothStage <= 5) {
+        ia = Math.min(maxIdx, Math.floor(smoothStage));
+        ib = Math.min(maxIdx, ia + 1);
+        mixAmt = ib === ia ? 0 : smoothStage - ia;
+        bottomAlign = smoothStage < 1 ? smoothStage : 1;
+      } else if (smoothStage < 6) {
+        const t = smoothStage - 5; // 0..1 continuous unbroken shot
+        if (t < 0.45) {
+          // First half: pure Scene 5 diving 5.2x straight into the boy's head (no text yet!)
+          const u = t / 0.45;
+          const eased = u * u * (3 - 2 * u);
+          ia = 5;
+          ib = 5;
+          mixAmt = 0;
+          faceZoom = eased;
+          bottomAlign = 1 - eased;
+        } else {
+          // Second half: no pause — immediately emerge & zoom OUT from inside his head into Note 1
+          const u = (t - 0.45) / 0.55;
+          const eased = u * u * (3 - 2 * u);
+          ia = 5;
+          ib = Math.min(maxIdx, 6);
+          mixAmt = eased;
+          faceZoom = u < 0.35 ? 1 - u / 0.35 : 0;
+          noteScale = u < 0.2 ? 0.28 : 0.28 + 0.72 * Math.min(1, (u - 0.2) / 0.8);
+          bottomAlign = 0;
+        }
+      } else {
+        // Note 1 -> Note 2 -> Note 3 -> For 2027 Constellation Note (all centered & razor-sharp!)
+        ia = Math.min(maxIdx, Math.floor(smoothStage));
+        ib = Math.min(maxIdx, ia + 1);
+        mixAmt = ib === ia ? 0 : smoothStage - ia;
+        bottomAlign = 0;
+      }
+
       uploadPair(ia, ib);
+      // Slow breathing wave applies to both "2026" (stage 0) and finale "2027" (stage 10)
+      const yearScene = Math.max(
+        Math.max(0, Math.min(1, 1 - smoothStage)),
+        Math.max(0, Math.min(1, smoothStage - (maxIdx - 1)))
+      );
 
       const rawA = Math.min(1, elapsed / 2.0);
       const assemble = 1 - Math.pow(1 - rawA, 3);
@@ -291,7 +362,11 @@ export const NewYearPointCloud: React.FC<NewYearPointCloudProps> = ({ stageRef }
       gl.uniform1f(uAssemble, assemble);
       gl.uniform2f(uPointer, smX, smY);
       gl.uniform1f(uDpr, dpr);
-      gl.uniform1f(uBottomAlign, Math.min(1, Math.max(0, smoothStage)));
+      gl.uniform1f(uBottomAlign, bottomAlign);
+      gl.uniform1f(uYearScene, yearScene);
+      gl.uniform1f(uFaceZoom, faceZoom);
+      gl.uniform1f(uNoteScale, noteScale);
+      gl.uniform1f(uNoteDissolve, noteDissolve);
       gl.drawArrays(gl.POINTS, 0, PARTICLE_COUNT);
 
       rafId = requestAnimationFrame(render);

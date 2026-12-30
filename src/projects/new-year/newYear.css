@@ -18,11 +18,43 @@
   background: radial-gradient(ellipse 96% 96% at 50% 50%, rgba(238, 198, 122, 0.03) 0%, transparent 65%, rgba(0, 0, 0, 0.45) 100%);
 }
 
+.ny-note-stars {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ny-fireworks-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ny-rotating-heart {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 5;
+  pointer-events: none;
+}
+
 .ny-cloud-layer {
   position: fixed;
   inset: 0;
   z-index: 4;
   pointer-events: none;
+  transition: opacity 0.38s ease;
+}
+
+.ny-cloud-layer.is-hidden {
+  opacity: 0;
 }
 
 .ny-cloud-canvas {
@@ -52,4 +84,273 @@
   height: 100dvh;
   scroll-snap-align: start;
   scroll-snap-stop: always;
+}
+
+/* ── Libra & Capricorn Constellations floating directly in the real night sky ── */
+.ny-constellation-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3.5rem 0.75rem 2rem;
+  box-sizing: border-box;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px);
+  transition: opacity 0.85s ease, transform 0.85s ease;
+}
+
+.ny-constellation-stage.is-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ny-constellation-stage.is-active .ny-star-node,
+.ny-constellation-stage.is-active .ny-star-modal-backdrop {
+  pointer-events: auto;
+}
+
+.ny-constellation-grid {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ny-const-open {
+  position: fixed;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+/* Libra tucked cleanly inside the top-right sky gap (never overlapping centered text) */
+.ny-const-libra {
+  top: clamp(3.6rem, 6vh, 4.8rem);
+  right: clamp(0.4rem, 3vw, 2.8rem);
+  width: clamp(9.5rem, 38vw, 15.5rem);
+  transform: rotate(6deg);
+}
+
+/* Capricorn tucked cleanly inside the bottom-left sky gap (never overlapping centered text) */
+.ny-const-capricorn {
+  bottom: clamp(1rem, 4.5vh, 3rem);
+  left: clamp(0.4rem, 3vw, 2.8rem);
+  width: clamp(10rem, 40vw, 16rem);
+  transform: rotate(-5deg);
+}
+
+/* Delicate floating note right in the center of the starry sky */
+.ny-const-center-note {
+  position: relative;
+  z-index: 2;
+  max-width: 19.5rem;
+  padding: 0 1.25rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.ny-const-center-eyebrow {
+  display: inline-block;
+  margin-bottom: 0.7rem;
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(246, 214, 146, 0.8);
+}
+
+.ny-const-center-text {
+  margin: 0;
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: clamp(1.18rem, 4.2vw, 1.44rem);
+  line-height: 1.62;
+  font-weight: 400;
+  color: rgba(248, 243, 234, 0.9);
+  text-shadow: 0 0 18px rgba(0, 0, 0, 0.65);
+}
+
+.ny-const-center-hint {
+  display: inline-block;
+  margin-top: 1.05rem;
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-style: italic;
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+  color: rgba(244, 216, 158, 0.56);
+}
+
+.ny-const-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  touch-action: manipulation;
+}
+
+.ny-const-edge {
+  stroke: rgba(226, 234, 255, 0.11);
+  stroke-width: 0.55;
+  stroke-linecap: round;
+  transition: stroke 0.55s ease, stroke-width 0.55s ease, filter 0.55s ease;
+}
+
+.ny-const-edge.is-lit {
+  stroke: rgba(248, 224, 166, 0.52);
+  stroke-width: 0.85;
+  filter: drop-shadow(0 0 3px rgba(248, 218, 148, 0.4));
+}
+
+.ny-star-node {
+  cursor: pointer;
+  outline: none;
+  animation: nyStarPulse 3.6s ease-in-out infinite;
+}
+
+.ny-star-node:hover .ny-star-core,
+.ny-star-node:focus-visible .ny-star-core {
+  fill: #ffffff;
+  filter: drop-shadow(0 0 8px rgba(255, 226, 158, 0.95));
+}
+
+.ny-star-aura {
+  opacity: 0.78;
+  transition: opacity 0.35s ease;
+}
+
+.ny-star-node.is-opened .ny-star-aura {
+  opacity: 1;
+}
+
+.ny-star-cross {
+  stroke: rgba(255, 244, 214, 0.72);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+
+.ny-star-core {
+  fill: #fff8e8;
+  transition: fill 0.3s ease;
+}
+
+.ny-star-node.is-opened .ny-star-core {
+  fill: #ffe2a4;
+}
+
+.ny-star-ring {
+  fill: none;
+  stroke: rgba(248, 214, 136, 0.65);
+  stroke-width: 0.9;
+}
+
+.ny-star-num {
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  fill: rgba(244, 228, 194, 0.58);
+  pointer-events: none;
+}
+
+.ny-star-node.is-opened .ny-star-num {
+  fill: rgba(248, 218, 148, 0.92);
+}
+
+@keyframes nyStarPulse {
+  0%, 100% {
+    opacity: 0.86;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.ny-const-complete {
+  margin-top: 1.25rem;
+  text-align: center;
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  letter-spacing: 0.03em;
+  color: rgba(250, 224, 162, 0.92);
+  animation: nyFadeIn 0.8s ease both;
+}
+
+/* ── Open-Sky Floating Particle Wish/Promise Text (No Box, No Button, Scroll Up for Next) ── */
+.ny-star-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(2, 3, 8, 0.28);
+  touch-action: none;
+  animation: nyFadeIn 0.28s ease both;
+}
+
+.ny-star-modal-frameless {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  pointer-events: none;
+}
+
+.ny-star-modal-close {
+  position: fixed;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+  z-index: 45;
+  width: 2.35rem;
+  height: 2.35rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(244, 236, 224, 0.65);
+  font-size: 1.65rem;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 0.25s ease;
+}
+
+.ny-star-modal-close:hover {
+  color: #f7f1e6;
+}
+
+.ny-particle-modal-stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  pointer-events: none;
+}
+
+.ny-particle-modal-canvas {
+  display: block;
+  width: 100vw;
+  height: 100dvh;
+}
+
+@keyframes nyFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes nyModalRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }

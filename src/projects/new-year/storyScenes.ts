@@ -12,6 +12,9 @@ export interface StorySceneMeta {
   label: string;
   caption: string;
   image?: string;
+  noteText?: string;
+  noteGold?: boolean;
+  noteItalic?: boolean;
 }
 
 export const STORY_SCENES: StorySceneMeta[] = [
@@ -46,6 +49,48 @@ export const STORY_SCENES: StorySceneMeta[] = [
     caption: 'One last hug — and I’d meet you all over again',
     image: '/new-year/scene5.jpg',
   },
+  {
+    id: 'note1',
+    label: 'Note 1',
+    caption: 'What this year meant',
+    noteText:
+      "This year wasn't really kind to me. It came with so many difficult days, unexpected turns, and moments that made me feel like everything was falling apart. I honestly thought it would end just like that, as one of the worst years of my life. But then, towards the end, I met you. And somehow, you changed the meaning of this entire year for me.",
+  },
+  {
+    id: 'note2',
+    label: 'Note 2',
+    caption: 'My wish for us',
+    noteText:
+      "You became the most beautiful part of a year I thought I would never want to remember. Now, all I wish for is to begin this new year with you, make countless memories, share every little moment, and spend not just this year but every coming year of my life by your side.",
+  },
+  {
+    id: 'note3',
+    label: 'Note 3',
+    caption: 'To forever',
+    noteText: "Here's to us,\nto new beginnings,\nand hopefully,\nto forever.",
+    noteGold: true,
+    noteItalic: true,
+  },
+  {
+    id: 'constellationNote',
+    label: 'For 2027',
+    caption: 'My only promise & wish',
+    noteText:
+      'My only promise for 2027 is to keep choosing you, loving you, growing with you, and making every new year of our lives a beautiful chapter together. My only wish is that this is the beginning of our forever.',
+  },
+  {
+    id: 'finalWish',
+    label: 'Happy New Year',
+    caption: 'At the very end',
+    noteText: 'At the very end,\nI wish you a\nHappy New Year babe',
+    noteGold: true,
+    noteItalic: true,
+  },
+  {
+    id: 'year2027',
+    label: '2027',
+    caption: 'Happy New Year',
+  },
 ];
 
 export interface CloudFrame {
@@ -62,8 +107,8 @@ function rand(seed: number): () => number {
   };
 }
 
-/** Build the crisp fullscreen "2026" typography cloud synchronously for frame 1. */
-export function build2026Scene(): CloudFrame {
+/** Build a crisp fullscreen year typography cloud ("2026" or "2027" + optional subtitle). */
+function buildYearScene(yearText: string, seed: number, subtitle?: string): CloudFrame {
   const cw = 960;
   const ch = 540;
   const canvas = document.createElement('canvas');
@@ -76,10 +121,15 @@ export function build2026Scene(): CloudFrame {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = '600 320px "Cormorant Garamond", "Playfair Display", Georgia, serif';
-  ctx.fillText('2026', cw / 2, ch / 2 + 12);
+  ctx.fillText(yearText, cw / 2, subtitle ? ch / 2 - 22 : ch / 2 + 12);
+
+  if (subtitle) {
+    ctx.font = 'italic 500 58px "Cormorant Garamond", "Playfair Display", Georgia, serif';
+    ctx.fillText(subtitle, cw / 2, ch / 2 + 148);
+  }
 
   const img = ctx.getImageData(0, 0, cw, ch).data;
-  const rng = rand(2026);
+  const rng = rand(seed);
   const pts: Array<{ x: number; y: number; edge: number }> = [];
 
   const step = 3;
@@ -137,6 +187,16 @@ export function build2026Scene(): CloudFrame {
   }
 
   return { pos, color, edge };
+}
+
+/** Build the crisp fullscreen "2026" typography cloud synchronously for frame 1. */
+export function build2026Scene(): CloudFrame {
+  return buildYearScene('2026', 2026);
+}
+
+/** Build the finale "2027" typography cloud matching the exact style of 2026. */
+export function build2027Scene(): CloudFrame {
+  return buildYearScene('2027', 2027);
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -273,11 +333,150 @@ function sampleImageToCloud(
   return { pos, color, edge };
 }
 
-/** Load and convert all 5 approved illustrations in parallel. */
+/**
+ * Render a heartfelt note paragraph directly into a crisp centered PARTICLE_COUNT
+ * point cloud with zero pixel jitter so every letter reads clearly on mobile!
+ */
+function buildNoteScene(
+  text: string,
+  seedNum: number,
+  options?: { gold?: boolean; italic?: boolean }
+): CloudFrame {
+  const cw = 640;
+  const ch = 820;
+  const canvas = document.createElement('canvas');
+  canvas.width = cw;
+  canvas.height = ch;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.clearRect(0, 0, cw, ch);
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const isShort = options?.italic === true;
+  const fontSize = isShort ? 58 : 39;
+  const lineHeight = isShort ? 82 : 56;
+  const maxWidth = cw - 68;
+  ctx.font = `${isShort ? 'italic ' : ''}600 ${fontSize}px "Cormorant Garamond", "Playfair Display", Georgia, serif`;
+
+  // Word-wrap supporting explicit newlines
+  const lines: string[] = [];
+  for (const para of text.split('\n')) {
+    const words = para.split(' ');
+    let line = '';
+    for (const word of words) {
+      const test = line ? `${line} ${word}` : word;
+      if (ctx.measureText(test).width > maxWidth && line) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = test;
+      }
+    }
+    if (line) lines.push(line);
+  }
+
+  const totalH = lines.length * lineHeight;
+  const startY = (ch - totalH) * 0.5 + lineHeight * 0.5;
+  lines.forEach((ln, idx) => {
+    ctx.fillText(ln, cw * 0.5, startY + idx * lineHeight);
+  });
+
+  const data = ctx.getImageData(0, 0, cw, ch).data;
+  const rng = rand(seedNum);
+  const pts: Array<{ x: number; y: number; a: number }> = [];
+  let minX = cw;
+  let maxX = 0;
+  let minY = ch;
+  let maxY = 0;
+
+  for (let y = 0; y < ch; y += 1) {
+    for (let x = 0; x < cw; x += 1) {
+      const a = data[(y * cw + x) * 4 + 3] / 255;
+      if (a < 0.28) continue;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      pts.push({ x, y, a });
+    }
+  }
+
+  if (pts.length === 0) return build2026Scene();
+
+  for (let i = pts.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = pts[i];
+    pts[i] = pts[j];
+    pts[j] = tmp;
+  }
+
+  const bw = Math.max(100, maxX - minX);
+  const bh = Math.max(80, maxY - minY);
+  const midX = (minX + maxX) * 0.5;
+  const midY = (minY + maxY) * 0.5;
+  // Fit generously inside centered mobile viewport with clean margins
+  const fitScale = Math.min(1.86 / bw, 2.55 / bh);
+
+  const pos = new Float32Array(PARTICLE_COUNT * 3);
+  const color = new Float32Array(PARTICLE_COUNT * 3);
+  const edge = new Float32Array(PARTICLE_COUNT);
+  const shapeCount = Math.floor(PARTICLE_COUNT * 0.9);
+  const n = pts.length;
+  const isGold = options?.gold === true;
+
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    if (i < shapeCount) {
+      const p = pts[i % n];
+      pos[i * 3] = (p.x - midX) * fitScale;
+      pos[i * 3 + 1] = (midY - p.y) * fitScale;
+      pos[i * 3 + 2] = (p.a - 0.5) * 0.04;
+
+      if (isGold) {
+        const lum = 0.85 + p.a * 0.15;
+        color[i * 3] = lum * 0.99;
+        color[i * 3 + 1] = lum * 0.84;
+        color[i * 3 + 2] = lum * 0.54;
+      } else {
+        const lum = 0.84 + p.a * 0.16;
+        const warmTip = rng() < 0.18;
+        color[i * 3] = warmTip ? lum * 0.98 : lum;
+        color[i * 3 + 1] = warmTip ? lum * 0.87 : lum * 0.975;
+        color[i * 3 + 2] = warmTip ? lum * 0.64 : lum * 0.94;
+      }
+      edge[i] = 0.22;
+    } else {
+      // Same soft tiny ambient background particles
+      pos[i * 3] = (rng() - 0.5) * 5.6;
+      pos[i * 3 + 1] = (rng() - 0.5) * 3.4;
+      pos[i * 3 + 2] = (rng() - 0.5) * 1.4;
+      const lum = 0.24 + rng() * 0.48;
+      const warm = rng() < 0.45;
+      color[i * 3] = warm ? lum * 1.05 : lum * 0.92;
+      color[i * 3 + 1] = warm ? lum * 0.92 : lum * 0.96;
+      color[i * 3 + 2] = warm ? lum * 0.72 : lum * 1.04;
+      edge[i] = 1.0;
+    }
+  }
+
+  return { pos, color, edge };
+}
+
+/** Load and convert all 5 approved illustrations + 3 particle note scenes in parallel. */
 export async function loadAllStoryScenes(): Promise<CloudFrame[]> {
   const s0 = build2026Scene();
   const rest = await Promise.all(
     STORY_SCENES.slice(1).map(async (meta, idx) => {
+      if (meta.id === 'year2027') {
+        return build2027Scene();
+      }
+      if (meta.noteText) {
+        return buildNoteScene(meta.noteText, 700 + idx * 131, {
+          gold: meta.noteGold,
+          italic: meta.noteItalic,
+        });
+      }
       if (!meta.image) return s0;
       const img = await loadImage(meta.image);
       // Place Scene 1 ("waiting") flush in the bottom-left and enlarge it slightly

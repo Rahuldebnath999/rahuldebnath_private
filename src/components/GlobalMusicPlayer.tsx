@@ -2,14 +2,18 @@ import React, { useEffect, useRef, useState } from 'react';
 
 const SITE_MUSIC_SRC = '/site-music.mp3';
 
+interface GlobalMusicPlayerProps {
+  /** Only play & show Sound On/Off inside Chapter 2 ("New Year Wish"). Keeps audio preloaded always for 0ms start! */
+  enabled: boolean;
+}
+
 /**
- * Persistent site-wide background music player.
- * - Preloads immediately so playback starts right as the site opens (zero delay)
- * - Unlocks instantly on the very first user gesture if a mobile browser blocks autoplay
- * - Loops seamlessly across Project Picker, Chapter 1, and Chapter 2
- * - Exposes only a minimal circular Play/Pause logo icon in the lower bottom-right corner
+ * Chapter 2 ("New Year Wish") music player.
+ * - Always preloaded in memory so clicking "New Year Wish" starts playback immediately (zero delay)
+ * - Silent on the Chapter Picker and completely paused inside Chapter 1 ("For You My Babeee")
+ * - Minimal circular Sound On/Off speaker icon in the lower bottom-right corner
  */
-export const GlobalMusicPlayer: React.FC = () => {
+export const GlobalMusicPlayer: React.FC<GlobalMusicPlayerProps> = ({ enabled }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isMuted, setIsMuted] = useState(false);
 
@@ -20,33 +24,50 @@ export const GlobalMusicPlayer: React.FC = () => {
     audio.volume = 0.85;
     audio.loop = true;
 
+    if (!enabled) {
+      audio.pause();
+      audio.currentTime = 0;
+      return;
+    }
+
     const tryPlay = () => {
       const promise = audio.play();
       if (promise !== undefined) {
         promise.catch(() => {
-          // Browser blocked autoplay before user interaction — will start on first gesture
+          // Will unlock on next gesture if blocked
         });
       }
     };
 
-    // Attempt immediate playback right on website open
     tryPlay();
 
-    const onFirstGesture = () => {
+    const onGesture = () => {
       if (audio.paused) {
         tryPlay();
       }
     };
 
-    window.addEventListener('pointerdown', onFirstGesture, { passive: true });
-    window.addEventListener('touchstart', onFirstGesture, { passive: true });
-    window.addEventListener('keydown', onFirstGesture, { passive: true });
+    window.addEventListener('pointerdown', onGesture, { passive: true });
+    window.addEventListener('touchstart', onGesture, { passive: true });
 
     return () => {
-      window.removeEventListener('pointerdown', onFirstGesture);
-      window.removeEventListener('touchstart', onFirstGesture);
-      window.removeEventListener('keydown', onFirstGesture);
+      window.removeEventListener('pointerdown', onGesture);
+      window.removeEventListener('touchstart', onGesture);
     };
+  }, [enabled]);
+
+  // Also allow synchronous start directly from the Chapter Picker click handler (0ms iOS/Android start)
+  useEffect(() => {
+    const onDirectStart = () => {
+      const audio = audioRef.current;
+      if (!audio) return;
+      audio.volume = 0.85;
+      audio.loop = true;
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+    };
+    window.addEventListener('start-new-year-music', onDirectStart);
+    return () => window.removeEventListener('start-new-year-music', onDirectStart);
   }, []);
 
   const toggleMute = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -75,16 +96,16 @@ export const GlobalMusicPlayer: React.FC = () => {
         src={SITE_MUSIC_SRC}
         preload="auto"
         loop
-        autoPlay
         playsInline
       />
-      <button
-        type="button"
-        className="site-music-btn"
-        onClick={toggleMute}
-        aria-label={isMuted ? 'Sound on' : 'Sound off'}
-        title={isMuted ? 'Sound on' : 'Sound off'}
-      >
+      {enabled && (
+        <button
+          type="button"
+          className="site-music-btn"
+          onClick={toggleMute}
+          aria-label={isMuted ? 'Sound on' : 'Sound off'}
+          title={isMuted ? 'Sound on' : 'Sound off'}
+        >
         {isMuted ? (
           <svg
             width="17"
@@ -119,6 +140,7 @@ export const GlobalMusicPlayer: React.FC = () => {
           </svg>
         )}
       </button>
+      )}
     </>
   );
 };

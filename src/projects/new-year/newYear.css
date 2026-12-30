@@ -354,3 +354,149 @@
     transform: translateY(0) scale(1);
   }
 }
+
+/* ── Fliqlo-Inspired Midnight Flip Countdown (HH · MM · SS) ── */
+.ny-countdown-page {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: opacity 0.95s ease;
+}
+
+.ny-countdown-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ny-flip-clock {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.55rem, 2.4vw, 1.4rem);
+  padding: 0 0.75rem;
+  transition: opacity 0.75s ease, transform 0.85s ease;
+}
+
+.ny-countdown-page.is-unlocking .ny-flip-clock {
+  opacity: 0;
+  transform: scale(1.08);
+}
+
+.ny-flip-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ny-flip-card {
+  position: relative;
+  width: clamp(5.8rem, 28vw, 12.5rem);
+  height: clamp(6.6rem, 32vw, 14rem);
+  border-radius: clamp(10px, 2.6vw, 18px);
+  background: #141416;
+  box-shadow:
+    0 20px 54px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  perspective: 900px;
+  user-select: none;
+  overflow: hidden;
+}
+
+.ny-flip-half,
+.ny-flip-flap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  background: #18181b;
+  color: #f2f2f2;
+  font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  font-size: clamp(3.6rem, 17.5vw, 8.2rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  backface-visibility: hidden;
+}
+
+.ny-flip-top,
+.ny-flip-flap-top {
+  top: 0;
+  align-items: flex-end;
+  background: linear-gradient(180deg, #1d1d20 0%, #151518 100%);
+}
+
+.ny-flip-top span,
+.ny-flip-flap-top span {
+  transform: translateY(50%);
+}
+
+.ny-flip-bottom,
+.ny-flip-flap-bottom {
+  bottom: 0;
+  align-items: flex-start;
+  background: linear-gradient(180deg, #131316 0%, #1a1a1e 100%);
+}
+
+.ny-flip-bottom span,
+.ny-flip-flap-bottom span {
+  transform: translateY(-50%);
+}
+
+.ny-flip-flap-top {
+  transform-origin: center bottom;
+  animation: nyFlipTop 0.26s ease-in forwards;
+  z-index: 3;
+}
+
+.ny-flip-flap-bottom {
+  transform-origin: center top;
+  transform: rotateX(90deg);
+  animation: nyFlipBottom 0.26s ease-out 0.26s forwards;
+  z-index: 4;
+}
+
+.ny-flip-hinge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  background: #000000;
+  z-index: 6;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+@keyframes nyFlipTop {
+  0% {
+    transform: rotateX(0deg);
+  }
+  100% {
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes nyFlipBottom {
+  0% {
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}

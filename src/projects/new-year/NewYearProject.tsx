@@ -4,20 +4,36 @@ import { NoteStarsBackground } from './NoteStarsBackground';
 import { NewYearFireworks } from './NewYearFireworks';
 import { RotatingParticleHeart } from './RotatingParticleHeart';
 import { ConstellationSky } from './ConstellationSky';
+import {
+  MidnightFlipCountdown,
+  NEW_YEAR_UNLOCK_MS,
+} from './MidnightFlipCountdown';
 import { STORY_SCENES } from './storyScenes';
 import './newYear.css';
 
 interface NewYearProjectProps {
   onBack: () => void;
+  onUnlockedChange?: (unlocked: boolean) => void;
+}
+
+function isAlreadyUnlocked(): boolean {
+  if (typeof window !== 'undefined') {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('preview') === '1') return true;
+  }
+  return Date.now() >= NEW_YEAR_UNLOCK_MS;
 }
 
 /**
  * Chapter 2: "New Year Wish"
- * 100% PURE 3D particle film — zero underlying photos, zero dots, zero captions.
- * Every swipe snaps cleanly onto the next scene so the 42,000 particles lock
- * razor-sharp into the exact lineart before swirling into the next scene!
+ * Locked behind a Fliqlo-inspired flip countdown (HH · MM · SS) until 12:00 AM Jan 1, 2027.
+ * At midnight, the clock dissolves into stardust particles and reveals the full story!
  */
-export const NewYearProject: React.FC<NewYearProjectProps> = ({ onBack }) => {
+export const NewYearProject: React.FC<NewYearProjectProps> = ({
+  onBack,
+  onUnlockedChange,
+}) => {
+  const [unlocked, setUnlocked] = useState<boolean>(() => isAlreadyUnlocked());
   const stageRef = useRef(0);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const [constellationsActive, setConstellationsActive] = useState(false);
@@ -25,6 +41,11 @@ export const NewYearProject: React.FC<NewYearProjectProps> = ({ onBack }) => {
   const [showBackBtn, setShowBackBtn] = useState(true);
 
   useEffect(() => {
+    onUnlockedChange?.(unlocked);
+  }, [unlocked, onUnlockedChange]);
+
+  useEffect(() => {
+    if (!unlocked) return;
     const scroller = scrollerRef.current;
     if (!scroller) return;
     scroller.scrollTop = 0;
@@ -56,7 +77,16 @@ export const NewYearProject: React.FC<NewYearProjectProps> = ({ onBack }) => {
       scroller.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, []);
+  }, [unlocked]);
+
+  if (!unlocked) {
+    return (
+      <MidnightFlipCountdown
+        onBack={onBack}
+        onUnlock={() => setUnlocked(true)}
+      />
+    );
+  }
 
   return (
     <main className="ny-page" aria-label="New Year Wish">

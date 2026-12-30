@@ -7,17 +7,28 @@ import { NewYearProject } from './projects/new-year/NewYearProject';
 export function App() {
   // Always starts on the project picker on refresh so both projects are easy to open.
   const [active, setActive] = useState<ProjectId | null>(null);
+  const [nyUnlocked, setNyUnlocked] = useState(false);
+
+  const handleSelect = (id: ProjectId) => {
+    setActive(id);
+  };
 
   return (
     <>
       {active === 'bouquet' ? (
         <BouquetProject onBack={() => setActive(null)} />
       ) : active === 'new-year' ? (
-        <NewYearProject onBack={() => setActive(null)} />
+        <NewYearProject
+          onBack={() => {
+            setNyUnlocked(false);
+            setActive(null);
+          }}
+          onUnlockedChange={setNyUnlocked}
+        />
       ) : (
-        <ProjectPicker onSelect={setActive} />
+        <ProjectPicker onSelect={handleSelect} />
       )}
-      <GlobalMusicPlayer />
+      <GlobalMusicPlayer enabled={active === 'new-year' && nyUnlocked} />
     </>
   );
 }

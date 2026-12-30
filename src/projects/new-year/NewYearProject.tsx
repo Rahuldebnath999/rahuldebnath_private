@@ -16,7 +16,11 @@ interface NewYearProjectProps {
   onUnlockedChange?: (unlocked: boolean) => void;
 }
 
+/** Flip to `true` when ready to re-enable the midnight Fliqlo countdown lock */
+const COUNTDOWN_ENABLED = true;
+
 function isAlreadyUnlocked(): boolean {
+  if (!COUNTDOWN_ENABLED) return true;
   if (typeof window !== 'undefined') {
     const params = new URLSearchParams(window.location.search);
     if (params.get('preview') === '1') return true;
@@ -92,16 +96,15 @@ export const NewYearProject: React.FC<NewYearProjectProps> = ({
     <main className="ny-page" aria-label="New Year Wish">
       <div className="ny-vignette" aria-hidden="true" />
 
-      {showBackBtn && (
-        <button
-          type="button"
-          className="project-back-btn"
-          onClick={onBack}
-          aria-label="Back to chapters"
-        >
-          ← Chapters
-        </button>
-      )}
+      <button
+        type="button"
+        className={`project-back-btn${showBackBtn ? '' : ' is-hidden'}`}
+        onClick={onBack}
+        aria-label="Back to chapters"
+        tabIndex={showBackBtn ? 0 : -1}
+      >
+        ← Chapters
+      </button>
 
       {/* Twinkling & falling stars that fade in strictly behind the particle note texts */}
       <NoteStarsBackground stageRef={stageRef} />

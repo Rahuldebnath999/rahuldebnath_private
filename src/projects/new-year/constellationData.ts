@@ -21,7 +21,7 @@ export interface ConstellationDef {
 }
 
 /**
- * Libra (The Scales) — holds Notes
+ * Libra (The Scales) — holds Wishes
  * Authentic balanced diamond & hanging scales silhouette.
  */
 export const LIBRA_CONSTELLATION: ConstellationDef = {

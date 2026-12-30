@@ -1,7 +1,7 @@
 /**
  * Image-sampled 3D point-cloud loader for Chapter 2: "New Year Wish".
  * Converts the 5 approved fine-line & dot-stipple illustrations directly into
- * razor-sharp 16,500-grain 3D point clouds that share the exact same vertex
+ * razor-sharp 42,000-grain 3D point clouds that share the exact same vertex
  * count for silky GPU morphing as the user swipes up!
  */
 
